@@ -181,3 +181,22 @@ h6,
 .borrowd-book-card {
   border-color: var(--bs-border-color);
 }
+
+
+/* ---------- Role-based UI (Milestone 4) ----------
+ * app.js puts the classes "logged-in" and "role-admin" on <body>.
+ * This only hides buttons – the real protection is the 401/403 of the backend.
+ */
+body:not(.role-admin) .admin-only,
+body:not(.logged-in) .logged-in-only,
+body.logged-in .logged-out-only {
+  display: none !important;
+}
+
+/* A disabled button (e.g. "Borrow" for a book that is on loan) in the BorrowD colours */
+.btn-primary:disabled,
+.btn-primary.disabled {
+  background-color: var(--borrowd-placeholder) !important;
+  border-color: var(--borrowd-border) !important;
+  color: var(--borrowd-muted) !important;
+}

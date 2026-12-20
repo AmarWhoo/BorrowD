@@ -1,5 +1,9 @@
-# Secrets – only config.example.php is committed
+# Secrets
 backend/config/config.php
 
 # Composer dependencies
 backend/vendor/
+
+# Log files
+backend/logs/*
+!backend/logs/.gitkeep

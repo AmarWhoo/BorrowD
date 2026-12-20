@@ -1,12 +1,6 @@
 <?php
 use OpenApi\Attributes as OA;
 
-/*
- * General API information + reusable schemas (referenced from the paths with ref: '#/components/schemas/...').
- * swagger-php 6 reads these PHP 8 attributes – the class itself is empty.
- * (Plain /* comments on purpose: swagger-php would turn a /** doc comment into a description.)
- */
-
 #[OA\Info(
     title: 'BorrowD API',
     description: 'REST API of BorrowD – a book lending library – IT 2001 Web Programming.',
@@ -14,6 +8,17 @@ use OpenApi\Attributes as OA;
     contact: new OA\Contact(name: 'Web Programming')
 )]
 #[OA\Server(url: API_BASE_URL, description: 'This server')]
+
+/* ---------- authentication ---------- */
+#[OA\SecurityScheme(securityScheme: 'bearerAuth', type: 'http', scheme: 'bearer', bearerFormat: 'JWT')]
+#[OA\OpenApi(security: [['bearerAuth' => []]])]
+#[OA\Schema(
+    schema: 'AuthResponse',
+    properties: [
+        new OA\Property(property: 'user', ref: '#/components/schemas/User'),
+        new OA\Property(property: 'token', type: 'string', example: 'eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9...')
+    ]
+)]
 
 /* ---------- shared answers ---------- */
 #[OA\Schema(

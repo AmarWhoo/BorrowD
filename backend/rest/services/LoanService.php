@@ -12,7 +12,6 @@ class LoanService extends BaseService
     private $user_dao;
     private $book_dao;
 
-    /** DAOs can be passed in (used by unit tests); by default real DAOs are created. */
     public function __construct($dao = null, $user_dao = null, $book_dao = null)
     {
         parent::__construct($dao ?? new LoanDao());
@@ -20,7 +19,6 @@ class LoanService extends BaseService
         $this->book_dao = $book_dao ?? new BookDao();
     }
 
-      /** All loans of one user (used by the "My loans" page). */
     public function get_by_user($user_id)
     {
         Validator::integer($user_id, 'user_id', 1);
@@ -30,21 +28,30 @@ class LoanService extends BaseService
         return $this->dao->get_by_user($user_id);
     }
 
-    /** Creating a loan always goes through borrow(), so every rule is checked. */
-    public function add($loan)
+    public function get_for_user($current_user, $user_id = null)
     {
+        if ($current_user['role'] !== Roles::ADMIN) {
+            return $this->dao->get_by_user($current_user['id']);      // a ?user_id= from a user is ignored
+        }
+        return $user_id ? $this->get_by_user($user_id) : $this->dao->get_all();
+    }
+
+    public function get_by_id_for($id, $current_user)
+    {
+        $loan = $this->get_by_id($id);              // 404 if it does not exist
+        $this->check_owner($loan, $current_user);   // 403 if it is not yours
+        return $loan;
+    }
+
+    public function add($loan, $current_user = null)
+    {
+        if ($current_user !== null && $current_user['role'] !== Roles::ADMIN) {
+            $loan['user_id'] = $current_user['id'];  // the id from the token, never from the body
+        }
         Validator::required($loan, ['user_id', 'book_id']);
         return $this->borrow($loan['user_id'], $loan['book_id']);
     }
 
-    /**
-     * Borrow a book. Rules:
-     *  - the user and the book must exist
-     *  - the book must not be on loan already
-     *  - a user with an overdue loan cannot borrow
-     *  - a user can have at most MAX_ACTIVE_LOANS active loans
-     *  - the dates are set by the server, never taken from the request
-     */
     public function borrow($user_id, $book_id)
     {
         Validator::integer($user_id, 'user_id', 1);
@@ -76,10 +83,10 @@ class LoanService extends BaseService
         return $this->dao->get_by_id($loan['id']);
     }
 
-    /** Return a borrowed book. Rule: a loan can be returned only once. */
-    public function return_loan($id)
+    public function return_loan($id, $current_user = null)
     {
-        $loan = $this->get_by_id($id);
+        $loan = $this->get_by_id($id);              // 404 if it does not exist
+        $this->check_owner($loan, $current_user);   // 403 if it is not yours
         if ($loan['returned_on'] !== null) {
             throw new ValidationException("This loan was already returned on {$loan['returned_on']}.");
         }
@@ -87,7 +94,6 @@ class LoanService extends BaseService
         return $this->dao->get_by_id($id);
     }
 
-    /** An admin can only change the dates (e.g. extend the due date); the user and the book stay the same. */
     public function update($loan, $id)
     {
         $existing = $this->get_by_id($id);
@@ -98,7 +104,6 @@ class LoanService extends BaseService
         return $this->dao->get_by_id($id);
     }
 
-    /** Rule: an active loan cannot be deleted – the book has to be returned first. */
     public function delete($id)
     {
         $loan = $this->get_by_id($id);
@@ -108,7 +113,6 @@ class LoanService extends BaseService
         $this->dao->delete($id);
     }
 
-    /** The date rules from the database (chk_loans_due, chk_loans_returned), checked here with a clear message. */
     protected function validate($loan, $id = null)
     {
         Validator::date($loan['due_date'], 'due_date');

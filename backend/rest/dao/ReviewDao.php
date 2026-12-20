@@ -8,6 +8,18 @@ class ReviewDao extends BaseDao
         parent::__construct('reviews', ['user_id', 'book_id', 'rating', 'comment']);
     }
 
+    /** All reviews with the name of the reviewer and the title of the book, newest first (admin panel). */
+    public function get_all()
+    {
+        return $this->query(
+            "SELECT r.*, CONCAT(u.first_name, ' ', u.last_name) AS user_name, b.title AS book_title
+             FROM reviews r
+             JOIN users u ON u.id = r.user_id
+             JOIN books b ON b.id = r.book_id
+             ORDER BY r.created_at DESC, r.id DESC"
+        );
+    }
+
     /** How many reviews this book has (a book with reviews cannot be deleted). */
     public function count_by_book($book_id)
     {

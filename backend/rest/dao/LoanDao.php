@@ -8,6 +8,18 @@ class LoanDao extends BaseDao
         parent::__construct('loans', ['user_id', 'book_id', 'borrowed_on', 'due_date', 'returned_on']);
     }
 
+        /** All loans with the name of the user and the title of the book, newest first (admin panel). */
+    public function get_all()
+    {
+        return $this->query(
+            "SELECT l.*, b.title AS book_title, CONCAT(u.first_name, ' ', u.last_name) AS user_name
+             FROM loans l
+             JOIN books b ON b.id = l.book_id
+             JOIN users u ON u.id = l.user_id
+             ORDER BY l.borrowed_on DESC, l.id DESC"
+        );
+    }
+
     /** The loan that is still open for this book, or null if the book is available. */
     public function get_active_by_book($book_id)
     {

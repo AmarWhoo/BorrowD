@@ -31,20 +31,31 @@ class ReviewService extends BaseService
         return $this->dao->get_by_book($book_id);
     }
 
-    public function add($review)
+    public function add($review, $current_user = null)
     {
+        if ($current_user !== null) {
+            $review['user_id'] = $current_user['id'];
+        }
         return parent::add($this->empty_to_null($review, ['comment']));
     }
 
-    /** Only the rating and the comment can be changed; the user and the book stay the same. */
-    public function update($review, $id)
+    public function update($review, $id, $current_user = null)
     {
+        $existing = $this->get_by_id($id);              // 404 if it does not exist
+        $this->check_owner($existing, $current_user);   // 403 if it is not yours
         $existing = $this->get_by_id($id);
         $review = $this->empty_to_null($review, ['comment']);
         $review = array_intersect_key($review, array_flip(['rating', 'comment']));
         $this->validate($review + $existing, $id);
         $this->dao->update($review, $id);
         return $this->dao->get_by_id($id);
+    }
+
+    public function delete($id, $current_user = null)
+    {
+        $review = $this->get_by_id($id);
+        $this->check_owner($review, $current_user);
+        $this->dao->delete($id);
     }
 
     protected function validate($review, $id = null)

@@ -3,8 +3,8 @@ require_once __DIR__ . '/BaseDao.php';
 
 class BookDao extends BaseDao
 {
-    /** Every book together with the name of its author and its category. */
-    private const SELECT_WITH_NAMES = "SELECT b.*, a.name AS author_name, c.name AS category_name
+    private const SELECT_WITH_NAMES = "SELECT b.*, a.name AS author_name, c.name AS category_name,
+                                              NOT EXISTS (SELECT 1 FROM loans l WHERE l.book_id = b.id AND l.returned_on IS NULL) AS is_available
                                        FROM books b
                                        JOIN authors a    ON a.id = b.author_id
                                        JOIN categories c ON c.id = b.category_id";
