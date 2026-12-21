@@ -6,7 +6,7 @@
       <div class="card shadow-sm h-100">
         <div class="card-body">
           <p class="text-muted mb-1">Active loans</p>
-          <p class="h3 mb-0">2</p>
+          <p class="h3 mb-0" id="loans-stat-active">–</p>
         </div>
       </div>
     </div>
@@ -14,7 +14,7 @@
       <div class="card shadow-sm h-100">
         <div class="card-body">
           <p class="text-muted mb-1">Due this week</p>
-          <p class="h3 mb-0">1</p>
+          <p class="h3 mb-0" id="loans-stat-due">–</p>
         </div>
       </div>
     </div>
@@ -22,7 +22,7 @@
       <div class="card shadow-sm h-100">
         <div class="card-body">
           <p class="text-muted mb-1">Total borrowed</p>
-          <p class="h3 mb-0">5</p>
+          <p class="h3 mb-0" id="loans-stat-total">–</p>
         </div>
       </div>
     </div>
@@ -52,25 +52,10 @@
               <th scope="col">Action</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>Pride and Prejudice</td>
-              <td>October 20, 2026</td>
-              <td>November 3, 2026</td>
-              <td><span class="badge text-bg-success">Active</span></td>
-              <td><button type="button" class="btn btn-outline-primary btn-sm">Return</button></td>
-            </tr>
-            <tr>
-              <td>Frankenstein</td>
-              <td>October 5, 2026</td>
-              <td>October 19, 2026</td>
-              <td><span class="badge text-bg-danger">Overdue</span></td>
-              <td><button type="button" class="btn btn-outline-primary btn-sm">Return</button></td>
-            </tr>
-          </tbody>
+          <tbody id="active-loans-body"></tbody>
         </table>
       </div>
-      <div class="alert alert-info d-none" role="alert">You have no active loans.</div>
+      <div class="alert alert-info d-none" id="active-loans-empty" role="alert">You have no active loans.</div>
     </div>
 
     <div class="tab-pane fade" id="loan-history" role="tabpanel" aria-labelledby="loan-history-tab">
@@ -81,31 +66,14 @@
               <th scope="col">Book</th>
               <th scope="col">Borrowed on</th>
               <th scope="col">Due date</th>
+              <th scope="col">Returned on</th>
               <th scope="col">Status</th>
             </tr>
           </thead>
-          <tbody>
-            <tr>
-              <td>The Time Machine</td>
-              <td>October 1, 2026</td>
-              <td>October 15, 2026</td>
-              <td><span class="badge text-bg-secondary">Returned</span></td>
-            </tr>
-            <tr>
-              <td>On the Origin of Species</td>
-              <td>October 3, 2026</td>
-              <td>October 17, 2026</td>
-              <td><span class="badge text-bg-secondary">Returned</span></td>
-            </tr>
-            <tr>
-              <td>Alice's Adventures in Wonderland</td>
-              <td>October 10, 2026</td>
-              <td>October 24, 2026</td>
-              <td><span class="badge text-bg-secondary">Returned</span></td>
-            </tr>
-          </tbody>
+          <tbody id="loan-history-body"></tbody>
         </table>
       </div>
+      <div class="alert alert-info d-none" id="loan-history-empty" role="alert">You have not returned any books yet.</div>
     </div>
   </div>
 </div>

@@ -1,23 +1,14 @@
 <?php
 require_once __DIR__ . '/../../utils/exceptions.php';
 require_once __DIR__ . '/../../utils/Validator.php';
+require_once __DIR__ . '/../../utils/Roles.php';
 
-/**
- * BaseService: common business logic for every entity.
- *
- * Problems are signalled with EXCEPTIONS (utils/exceptions.php) that carry an HTTP status code.
- * Child services override validate() with their own rules and can override
- * any CRUD method when an entity needs special behaviour.
- * Services are the ONLY layer that calls the DAOs.
- */
 class BaseService
 {
     protected $dao;
 
-    /** Used in error messages, e.g. "Book not found." */
     protected $entity_name = 'Entity';
 
-    /** The DAO is passed in from outside (dependency injection). */
     public function __construct($dao)
     {
         $this->dao = $dao;
@@ -67,7 +58,16 @@ class BaseService
     {
     }
 
-    /** Turn empty strings from a form into NULL for optional columns. */
+    protected function check_owner($entity, $current_user)
+    {
+        if ($current_user === null || $current_user['role'] === Roles::ADMIN) {
+            return;                                            // admins may access everything
+        }
+        if ((int) $entity['user_id'] !== (int) $current_user['id']) {
+            throw new ForbiddenException("You can only access your own " . strtolower($this->entity_name) . "s.");
+        }
+    }
+    
     protected function empty_to_null($entity, $fields)
     {
         foreach ($fields as $field) {

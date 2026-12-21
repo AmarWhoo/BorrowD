@@ -7,7 +7,6 @@ require_once __DIR__ . '/../dao/ReviewDao.php';
 class UserService extends BaseService
 {
     protected $entity_name = 'User';
-    private const ROLES = ['admin', 'user'];
     private $loan_dao;
     private $review_dao;
 
@@ -21,7 +20,7 @@ class UserService extends BaseService
 
     public function add($user)
     {
-        $user['role'] = $user['role'] ?? 'user';
+        $user['role'] = $user['role'] ?? Roles::USER;
         $this->validate($user);
 
         Validator::required($user, ['password']);
@@ -53,10 +52,12 @@ class UserService extends BaseService
         return $this->dao->get_by_id($id);
     }
 
-    /** Rule: a user with loans or reviews cannot be deleted (they are part of the library history). */
-    public function delete($id)
+    public function delete($id, $current_user = null)
     {
         $this->get_by_id($id);
+        if ($current_user !== null && (int) $current_user['id'] === (int) $id) {
+            throw new ValidationException('You cannot delete your own account.');
+        }
         $loans = $this->loan_dao->count_by_user($id);
         $reviews = $this->review_dao->count_by_user($id);
         if ($loans > 0 || $reviews > 0) {
@@ -74,7 +75,7 @@ class UserService extends BaseService
         Validator::length($user['email'], 'email', 5, 100);
 
         if (isset($user['role'])) {
-            Validator::one_of($user['role'], 'role', self::ROLES);
+            Validator::one_of($user['role'], 'role', Roles::all());
         }
 
         // Rule: e-mail addresses are unique (Amar@Library.ba and amar@library.ba are the same account)

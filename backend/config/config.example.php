@@ -10,6 +10,10 @@ class Config
     public static function OPEN_LIBRARY_URL()     { return self::get_env('OPEN_LIBRARY_URL', 'https://openlibrary.org'); }
     public static function OPEN_LIBRARY_TIMEOUT() { return self::get_env('OPEN_LIBRARY_TIMEOUT', 5); }
 
+    /* ---------- Authentication (JWT) ---------- */
+    public static function JWT_SECRET()     { return self::get_env('JWT_SECRET', 'example'); }
+    public static function JWT_EXPIRATION() { return self::get_env('JWT_EXPIRATION', 60 * 60 * 24); }
+
     // Environment variables (set on the server) win over the default values above.
     public static function get_env($name, $default)
     {
